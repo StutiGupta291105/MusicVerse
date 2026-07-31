@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Artist - MusicVerse Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="auth-body">
+
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="brand-logo" style="justify-content: center; margin-bottom: 12px;">
+                <div class="brand-icon"><i class="fas fa-user-plus"></i></div>
+                <span class="brand-title">MusicVerse</span>
+            </div>
+            <h1 class="auth-title">Add New Artist</h1>
+            <p class="auth-subtitle">Create an artist entry to group music tracks</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('dashboard.add_artist') }}">
+            <div class="form-group">
+                <label for="artist_name" class="form-label">Artist Name</label>
+                <input type="text" id="artist_name" name="artist_name" class="form-input" placeholder="e.g. Taylor Swift" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="genre" class="form-label">Primary Genre</label>
+                <input type="text" id="genre" name="genre" class="form-input" placeholder="e.g. Pop / Country" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="country" class="form-label">Country of Origin</label>
+                <input type="text" id="country" name="country" class="form-input" placeholder="e.g. USA" required>
+            </div>
+
+            <button type="submit" class="btn-primary">Add Artist Entry</button>
+        </form>
+        
+        <a href="{{ url_for('dashboard.admin_dashboard') }}" style="display: block; text-align: center; margin-top: 20px; color: var(--text-muted); text-decoration: none; font-size: 0.9rem;">
+            ← Back to Admin Console
+        </a>
+    </div>
+
+</body>
+</html>

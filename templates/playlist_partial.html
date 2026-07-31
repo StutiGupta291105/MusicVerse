@@ -1,0 +1,33 @@
+<div class="song-grid">
+    {% for song in songs %}
+    <div class="song-card"
+         data-id="{{ song[0] }}"
+         data-title="{{ song[1] }}"
+         data-artist="{{ song[8] or 'Unknown Artist' }}"
+         data-src="{{ url_for('static', filename=song[7].replace('static/', '')) if song[7] else '' }}">
+        <div class="song-cover-wrapper">
+            <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(139, 92, 246, 0.3)); color: #fff; font-size: 2.5rem;">
+                <i class="fas fa-music"></i>
+            </div>
+            <button class="play-overlay-btn" title="Play Track"><i class="fas fa-play"></i></button>
+        </div>
+        <div class="song-info">
+            <div class="song-title">{{ song[1] }}</div>
+            <div class="song-artist">{{ song[8] or 'Unknown Artist' }}</div>
+            <div class="song-meta-row">
+                {% if song[0] in liked_song_ids %}
+                <form action="{{ url_for('dashboard.unlike_song', song_id=song[0]) }}" method="POST" style="margin:0;">
+                    <button type="submit" class="like-btn liked" title="Unlike"><i class="fas fa-heart"></i></button>
+                </form>
+                {% else %}
+                <form action="{{ url_for('dashboard.like_song', song_id=song[0]) }}" method="POST" style="margin:0;">
+                    <button type="submit" class="like-btn" title="Like"><i class="far fa-heart"></i></button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <p style="color: var(--text-muted); text-align: center; grid-column: 1 / -1;">No tracks in this playlist yet.</p>
+    {% endfor %}
+</div>

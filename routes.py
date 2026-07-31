@@ -1,0 +1,1 @@
+# Unused legacy module. All active application routes are defined in auth/routes.py and dashboard/routes.py.

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Song - MusicVerse Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="auth-body">
+
+    <div class="auth-card" style="max-width: 520px;">
+        <div class="auth-header">
+            <div class="brand-logo" style="justify-content: center; margin-bottom: 12px;">
+                <div class="brand-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                <span class="brand-title">MusicVerse</span>
+            </div>
+            <h1 class="auth-title">Upload New Song</h1>
+            <p class="auth-subtitle">Add audio tracks directly to the MusicVerse streaming catalog</p>
+        </div>
+
+        <form action="{{ url_for('dashboard.upload_songs') }}" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="title" class="form-label">Song Title</label>
+                <input type="text" name="title" id="title" class="form-input" placeholder="e.g. Starboy" required>
+            </div>
+
+            <div class="form-group">
+                <label for="artist_id" class="form-label">Artist</label>
+                <select name="artist_id" id="artist_id" class="form-select" required>
+                    <option value="" disabled selected>Select an artist...</option>
+                    {% for artist in artists %}
+                    <option value="{{ artist[0] }}">{{ artist[1] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                <div class="form-group">
+                    <label for="album" class="form-label">Album Name</label>
+                    <input type="text" name="album" id="album" class="form-input" placeholder="Single / Album">
+                </div>
+
+                <div class="form-group">
+                    <label for="genre" class="form-label">Genre</label>
+                    <input type="text" name="genre" id="genre" class="form-input" placeholder="Pop / Rock / Indie">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                <div class="form-group">
+                    <label for="duration" class="form-label">Duration (seconds)</label>
+                    <input type="number" name="duration" id="duration" class="form-input" value="210" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="release_date" class="form-label">Release Date</label>
+                    <input type="date" name="release_date" id="release_date" class="form-input">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="file_path" class="form-label">Audio File (.mp3, .wav, .ogg)</label>
+                <input type="file" name="file_path" id="file_path" accept=".mp3, .wav, .ogg" class="form-input" required>
+            </div>
+
+            <button type="submit" class="btn-primary">Upload Track</button>
+        </form>
+
+        <a href="{{ url_for('dashboard.admin_dashboard') }}" style="display: block; text-align: center; margin-top: 20px; color: var(--text-muted); text-decoration: none; font-size: 0.9rem;">
+            ← Back to Admin Console
+        </a>
+    </div>
+
+</body>
+</html>

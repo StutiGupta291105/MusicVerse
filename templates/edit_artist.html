@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Artist - MusicVerse Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="auth-body">
+
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="brand-logo" style="justify-content: center; margin-bottom: 12px;">
+                <div class="brand-icon"><i class="fas fa-edit"></i></div>
+                <span class="brand-title">MusicVerse</span>
+            </div>
+            <h1 class="auth-title">Edit Artist Info</h1>
+            <p class="auth-subtitle">Update details for {{ artist[1] if artist else 'Artist' }}</p>
+        </div>
+
+        {% if artist %}
+        <form action="{{ url_for('dashboard.edit_artist', artist_id=artist[0]) }}" method="POST">
+            <div class="form-group">
+                <label for="artist_name" class="form-label">Artist Name</label>
+                <input type="text" name="artist_name" id="artist_name" class="form-input" value="{{ artist[1] }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="genre" class="form-label">Genre</label>
+                <input type="text" name="genre" id="genre" class="form-input" value="{{ artist[2] }}">
+            </div>
+
+            <div class="form-group">
+                <label for="country" class="form-label">Country</label>
+                <input type="text" name="country" id="country" class="form-input" value="{{ artist[3] }}">
+            </div>
+
+            <button type="submit" class="btn-primary">Update Artist Information</button>
+        </form>
+        {% endif %}
+
+        <a href="{{ url_for('dashboard.admin_dashboard') }}" style="display: block; text-align: center; margin-top: 20px; color: var(--text-muted); text-decoration: none; font-size: 0.9rem;">
+            ← Back to Admin Console
+        </a>
+    </div>
+
+</body>
+</html>

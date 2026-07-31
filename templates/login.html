@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - MusicVerse</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="auth-body">
+
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="brand-logo" style="justify-content: center; margin-bottom: 15px;">
+                <div class="brand-icon"><i class="fas fa-compact-disc fa-spin" style="animation-duration: 8s;"></i></div>
+                <span class="brand-title">MusicVerse</span>
+            </div>
+            <h1 class="auth-title">Welcome Back</h1>
+            <p class="auth-subtitle">Stream your favorite tracks without limits</p>
+        </div>
+
+        {% if error %}
+        <div class="alert-box alert-error">
+            <i class="fas fa-exclamation-circle" style="margin-right: 8px;"></i>{{ error }}
+        </div>
+        {% endif %}
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert-box alert-{{ 'success' if category == 'success' else 'error' }}">
+                {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('auth.login') }}">
+            <div class="form-group">
+                <label for="email" class="form-label">Email Address</label>
+                <input type="email" name="email" id="email" class="form-input" placeholder="user@example.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" name="password" id="password" class="form-input" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn-primary">Log In</button>
+        </form>
+
+        <p style="text-align: center; margin-top: 24px; color: var(--text-muted); font-size: 0.9rem;">
+            Don't have an account? <a href="{{ url_for('auth.signup') }}" style="color: var(--accent-cyan); text-decoration: none; font-weight: 700;">Sign up free</a>
+        </p>
+
+        <div class="demo-credentials">
+            <div style="font-weight: 700; color: var(--text-main); margin-bottom: 4px;">⚡ Quick Demo Login</div>
+            <div>Click below to auto-fill demo accounts:</div>
+            <div class="demo-btn-group">
+                <button type="button" class="demo-btn" onclick="fillCredentials('user@example.com', 'user123')">Demo User</button>
+                <button type="button" class="demo-btn" onclick="fillCredentials('admin@example.com', 'admin123')">Admin Account</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function fillCredentials(email, password) {
+            document.getElementById('email').value = email;
+            document.getElementById('password').value = password;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MusicVerse - Stream & Discover Music</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <a href="{{ url_for('dashboard.user_dashboard') }}" class="brand-logo">
+            <div class="brand-icon"><i class="fas fa-compact-disc"></i></div>
+            <span class="brand-title">MusicVerse</span>
+        </a>
+
+        <div class="sidebar-section-title">Menu</div>
+        <ul class="nav-menu">
+            <li class="nav-item {{ 'active' if not view_title or 'Discover' in view_title }}">
+                <a href="{{ url_for('dashboard.user_dashboard') }}"><i class="fas fa-compass"></i> Discover</a>
+            </li>
+            <li class="nav-item {{ 'active' if view_title and 'Liked' in view_title }}">
+                <a href="{{ url_for('dashboard.liked_songs') }}"><i class="fas fa-heart"></i> Liked Songs</a>
+            </li>
+        </ul>
+
+        <div class="sidebar-section-title">My Playlists</div>
+        <div class="playlist-scroll">
+            {% for playlist in playlists %}
+            <div class="playlist-item">
+                <a href="{{ url_for('dashboard.view_single_playlist', playlist_id=playlist[0]) }}" class="playlist-link">
+                    <i class="fas fa-music" style="color: var(--accent-cyan); font-size: 0.8rem;"></i>
+                    <span>{{ playlist[2] }}</span>
+                </a>
+                <form method="POST" action="{{ url_for('dashboard.delete_playlist', playlist_id=playlist[0]) }}" style="margin:0;">
+                    <button type="submit" class="delete-btn" title="Delete Playlist" onclick="return confirm('Delete playlist {{ playlist[2] }}?');">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </form>
+            </div>
+            {% else %}
+            <div style="font-size: 0.82rem; color: var(--text-dim); padding: 8px 12px;">No playlists created yet.</div>
+            {% endfor %}
+        </div>
+
+        <div class="create-playlist-box">
+            <form action="{{ url_for('dashboard.create_playlist') }}" method="POST" class="create-playlist-form">
+                <input type="text" name="playlist_name" class="create-playlist-input" placeholder="New Playlist..." required>
+                <button type="submit" class="create-playlist-btn" title="Create Playlist">+</button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content" id="main-content">
+        <!-- Top Bar -->
+        <div class="topbar">
+            <form id="search-form" method="GET" action="{{ url_for('dashboard.user_dashboard') }}" class="search-form">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" name="query" class="search-input" placeholder="Search tracks, albums, genres, artists..." value="{{ query or '' }}">
+            </form>
+
+            <div class="user-profile-menu">
+                <a href="{{ url_for('dashboard.user_profile') }}" class="profile-card">
+                    <div class="profile-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <span class="profile-name">{{ user_info[2] if user_info else session.get('display_name', 'Account') }}</span>
+                </a>
+                <a href="{{ url_for('auth.logout') }}" style="color: var(--text-muted); text-decoration: none; font-size: 1.1rem; padding: 8px;" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Hero Section (Shown on main discover view) -->
+        {% if not query and ('Discover' in (view_title or 'Discover')) %}
+        <div class="hero-banner">
+            <div class="hero-content">
+                <span class="hero-tag">FEATURED SELECTION</span>
+                <h1 class="hero-title">Experience Pure Sound</h1>
+                <p class="hero-subtitle">Listen to handpicked tracks in crystal clear high fidelity audio.</p>
+                <button class="hero-btn" onclick="playFirstSong()">
+                    <i class="fas fa-play"></i> Listen Now
+                </button>
+            </div>
+            <div style="font-size: 6rem; color: rgba(255, 255, 255, 0.06); transform: rotate(15deg);">
+                <i class="fas fa-headphones-alt"></i>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Section Title -->
+        <div class="section-header">
+            <h2 class="section-title">
+                {{ view_title or 'Discover Music' }}
+            </h2>
+            <span class="badge-tag">{{ songs|length }} Tracks</span>
+        </div>
+
+        <!-- Songs Grid -->
+        <div class="song-grid" id="song-grid">
+            {% for song in songs %}
+            <div class="song-card"
+                 data-id="{{ song[0] }}"
+                 data-title="{{ song[1] }}"
+                 data-artist="{{ song[8] or 'Unknown Artist' }}"
+                 data-album="{{ song[3] or 'Single' }}"
+                 data-src="{{ url_for('static', filename=song[7].replace('static/', '')) if song[7] else '' }}">
+                
+                <div class="song-cover-wrapper">
+                    <div class="cover-palette-{{ loop.index0 % 11 }}" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: rgba(0,0,0,0.5); font-size: 2.5rem;">
+                        <i class="fas fa-music"></i>
+                    </div>
+                    <button class="play-overlay-btn" title="Play Track">
+                        <i class="fas fa-play"></i>
+                    </button>
+                </div>
+
+                <div class="song-info">
+                    <div class="song-title" title="{{ song[1] }}">{{ song[1] }}</div>
+                    <div class="song-artist" title="{{ song[8] or 'Unknown Artist' }}">{{ song[8] or 'Unknown Artist' }}</div>
+
+                    <div class="song-meta-row">
+                        {% if song[0] in liked_song_ids %}
+                        <form action="{{ url_for('dashboard.unlike_song', song_id=song[0]) }}" method="POST" style="margin:0;">
+                            <button type="submit" class="like-btn liked" title="Unlike Track"><i class="fas fa-heart"></i></button>
+                        </form>
+                        {% else %}
+                        <form action="{{ url_for('dashboard.like_song', song_id=song[0]) }}" method="POST" style="margin:0;">
+                            <button type="submit" class="like-btn" title="Like Track"><i class="far fa-heart"></i></button>
+                        </form>
+                        {% endif %}
+
+                        {% if playlists %}
+                        <form action="{{ url_for('dashboard.add_to_playlist') }}" method="POST" style="display: flex; gap: 4px; align-items: center; margin:0;">
+                            <input type="hidden" name="song_id" value="{{ song[0] }}">
+                            <select name="playlist_id" required class="playlist-add-dropdown">
+                                {% for pl in playlists %}
+                                <option value="{{ pl[0] }}">{{ pl[2] }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="add-song-submit-btn" title="Add to Playlist">+</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div style="grid-column: 1 / -1; padding: 40px; text-align: center; color: var(--text-muted); background: var(--bg-surface); border-radius: var(--radius-md); border: 1px solid var(--border-glass);">
+                <i class="fas fa-search" style="font-size: 2rem; margin-bottom: 12px; color: var(--text-dim);"></i>
+                <p>No tracks found matching your query.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Popular Artists Section -->
+        {% if artists %}
+        <div class="section-header" style="margin-top: 40px;">
+            <h2 class="section-title">
+                <i class="fas fa-users" style="color: var(--accent-cyan);"></i> Popular Artists
+            </h2>
+        </div>
+        <div class="artists-grid">
+            {% for artist in artists %}
+            <a href="{{ url_for('dashboard.artist_songs', artist_id=artist[0]) }}" class="artist-card">
+                <div class="artist-avatar cover-palette-{{ loop.index0 % 11 }}" style="display: flex; align-items: center; justify-content: center; color: rgba(0,0,0,0.6); font-size: 1.8rem; font-weight: 800;">
+                    {{ artist[1][:1] }}
+                </div>
+                <div class="artist-card-name">{{ artist[1] }}</div>
+                <div class="artist-card-genre">{{ artist[2] or 'Artist' }}</div>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </main>
+</div>
+
+<!-- Persistent Audio Player Bar -->
+<div class="music-player-bar">
+    <audio id="audio-engine" style="display: none;"></audio>
+
+    <!-- Track Detail Left -->
+    <div class="player-track-info">
+        <div class="player-cover" id="player-cover-box" style="display: flex; align-items: center; justify-content: center; color: #000; font-size: 1.2rem;">
+            <i class="fas fa-music"></i>
+        </div>
+        <div class="player-text">
+            <span class="player-title" id="player-title">Select a track to play</span>
+            <span class="player-artist" id="player-artist">MusicVerse Player</span>
+        </div>
+    </div>
+
+    <!-- Controls Center -->
+    <div class="player-center-controls">
+        <div class="control-buttons">
+            <button class="ctrl-btn" id="btn-shuffle" title="Shuffle"><i class="fas fa-random"></i></button>
+            <button class="ctrl-btn" id="btn-prev" title="Previous Track"><i class="fas fa-step-backward"></i></button>
+            <button class="ctrl-btn play-toggle-btn" id="btn-play-pause" title="Play/Pause"><i class="fas fa-play"></i></button>
+            <button class="ctrl-btn" id="btn-next" title="Next Track"><i class="fas fa-step-forward"></i></button>
+            <button class="ctrl-btn" id="btn-repeat" title="Repeat"><i class="fas fa-redo"></i></button>
+        </div>
+
+        <div class="timeline-container">
+            <span class="time-text" id="time-current">0:00</span>
+            <input type="range" id="seek-bar" class="seek-bar" value="0" min="0" max="100">
+            <span class="time-text" id="time-total">0:00</span>
+        </div>
+    </div>
+
+    <!-- Volume Right & Visualizer -->
+    <div class="player-right-controls">
+        <div class="equalizer paused" id="equalizer-box">
+            <div class="eq-bar"></div>
+            <div class="eq-bar"></div>
+            <div class="eq-bar"></div>
+            <div class="eq-bar"></div>
+        </div>
+        <button class="ctrl-btn" id="btn-mute" title="Mute/Unmute" style="margin-left: 10px;"><i class="fas fa-volume-up"></i></button>
+        <input type="range" id="volume-slider" class="volume-bar" min="0" max="1" step="0.02" value="0.9">
+    </div>
+</div>
+
+<!-- Audio Player Core Script -->
+<script>
+    const audio = document.getElementById("audio-engine");
+    const playPauseBtn = document.getElementById("btn-play-pause");
+    const prevBtn = document.getElementById("btn-prev");
+    const nextBtn = document.getElementById("btn-next");
+    const repeatBtn = document.getElementById("btn-repeat");
+    const shuffleBtn = document.getElementById("btn-shuffle");
+    const muteBtn = document.getElementById("btn-mute");
+    const volumeSlider = document.getElementById("volume-slider");
+    const seekBar = document.getElementById("seek-bar");
+    const timeCurrent = document.getElementById("time-current");
+    const timeTotal = document.getElementById("time-total");
+    const playerTitle = document.getElementById("player-title");
+    const playerArtist = document.getElementById("player-artist");
+    const eqBox = document.getElementById("equalizer-box");
+
+    let isPlaying = false;
+    let isRepeating = false;
+    let isShuffling = false;
+    let playlist = [];
+    let currentIndex = -1;
+
+    function formatTime(secs) {
+        if (isNaN(secs) || secs === Infinity) return "0:00";
+        const m = Math.floor(secs / 60);
+        const s = Math.floor(secs % 60).toString().padStart(2, "0");
+        return `${m}:${s}`;
+    }
+
+    function syncPlaylistFromDOM() {
+        const cards = document.querySelectorAll(".song-card");
+        playlist = Array.from(cards).map(c => ({
+            id: c.dataset.id,
+            title: c.dataset.title,
+            artist: c.dataset.artist,
+            src: c.dataset.src
+        })).filter(item => item.src);
+    }
+
+    function showToast(msg, icon = '🎵') {
+        let container = document.getElementById('toast-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'toast-container';
+            container.className = 'toast-container';
+            document.body.appendChild(container);
+        }
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerHTML = `${icon} ${msg}`;
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(8px)';
+            toast.style.transition = 'all 0.3s ease';
+            setTimeout(() => toast.remove(), 350);
+        }, 2800);
+    }
+
+    function markNowPlaying(idx) {
+        document.querySelectorAll('.song-card.now-playing').forEach(c => c.classList.remove('now-playing'));
+        const cards = document.querySelectorAll('.song-card');
+        if (cards[idx]) cards[idx].classList.add('now-playing');
+    }
+
+    function playTrackAtIndex(idx) {
+        if (idx < 0 || idx >= playlist.length) return;
+        currentIndex = idx;
+        const track = playlist[currentIndex];
+
+        audio.src = track.src;
+        playerTitle.textContent = track.title;
+        playerArtist.textContent = track.artist;
+
+        audio.play().then(() => {
+            isPlaying = true;
+            updatePlayPauseUI();
+            markNowPlaying(idx);
+            showToast(`Now playing: <strong>${track.title}</strong>`, '▶');
+        }).catch(err => console.log("Playback interrupted:", err));
+    }
+
+    function playFirstSong() {
+        syncPlaylistFromDOM();
+        if (playlist.length > 0) {
+            playTrackAtIndex(0);
+        }
+    }
+
+    function updatePlayPauseUI() {
+        if (isPlaying) {
+            playPauseBtn.innerHTML = `<i class="fas fa-pause"></i>`;
+            eqBox.classList.remove("paused");
+        } else {
+            playPauseBtn.innerHTML = `<i class="fas fa-play"></i>`;
+            eqBox.classList.add("paused");
+        }
+    }
+
+    // Bind click handlers to cards
+    function bindCardPlayEvents() {
+        syncPlaylistFromDOM();
+        document.querySelectorAll(".song-card").forEach(card => {
+            const btn = card.querySelector(".play-overlay-btn");
+            if (btn) {
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    const src = card.dataset.src;
+                    const idx = playlist.findIndex(p => p.src === src);
+                    if (idx !== -1) {
+                        playTrackAtIndex(idx);
+                    }
+                };
+            }
+        });
+    }
+
+    // Player Control Event Listeners
+    playPauseBtn.onclick = () => {
+        if (!audio.src) {
+            playFirstSong();
+            return;
+        }
+        if (isPlaying) {
+            audio.pause();
+            isPlaying = false;
+        } else {
+            audio.play();
+            isPlaying = true;
+        }
+        updatePlayPauseUI();
+    };
+
+    nextBtn.onclick = () => {
+        if (playlist.length === 0) return;
+        if (isShuffling) {
+            let rand = Math.floor(Math.random() * playlist.length);
+            playTrackAtIndex(rand);
+        } else if (currentIndex + 1 < playlist.length) {
+            playTrackAtIndex(currentIndex + 1);
+        } else {
+            playTrackAtIndex(0);
+        }
+    };
+
+    prevBtn.onclick = () => {
+        if (playlist.length === 0) return;
+        if (currentIndex - 1 >= 0) {
+            playTrackAtIndex(currentIndex - 1);
+        } else {
+            playTrackAtIndex(playlist.length - 1);
+        }
+    };
+
+    repeatBtn.onclick = () => {
+        isRepeating = !isRepeating;
+        audio.loop = isRepeating;
+        repeatBtn.classList.toggle("active", isRepeating);
+    };
+
+    shuffleBtn.onclick = () => {
+        isShuffling = !isShuffling;
+        shuffleBtn.classList.toggle("active", isShuffling);
+    };
+
+    muteBtn.onclick = () => {
+        audio.muted = !audio.muted;
+        muteBtn.innerHTML = audio.muted ? `<i class="fas fa-volume-mute"></i>` : `<i class="fas fa-volume-up"></i>`;
+    };
+
+    volumeSlider.oninput = () => {
+        audio.volume = volumeSlider.value;
+        audio.muted = (volumeSlider.value == 0);
+        muteBtn.innerHTML = audio.muted ? `<i class="fas fa-volume-mute"></i>` : `<i class="fas fa-volume-up"></i>`;
+    };
+
+    audio.ontimeupdate = () => {
+        if (!isNaN(audio.duration) && audio.duration > 0) {
+            const pct = (audio.currentTime / audio.duration) * 100;
+            seekBar.value = pct;
+            timeCurrent.textContent = formatTime(audio.currentTime);
+            timeTotal.textContent = formatTime(audio.duration);
+        }
+    };
+
+    seekBar.oninput = () => {
+        if (audio.duration) {
+            audio.currentTime = (seekBar.value / 100) * audio.duration;
+        }
+    };
+
+    audio.onended = () => {
+        if (isRepeating) {
+            audio.currentTime = 0;
+            audio.play();
+        } else {
+            nextBtn.click();
+        }
+    };
+
+    // Keyboard Shortcuts
+    document.addEventListener("keydown", (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+        if (e.code === "Space") {
+            e.preventDefault();
+            playPauseBtn.click();
+        } else if (e.code === "ArrowRight") {
+            audio.currentTime = Math.min(audio.duration, audio.currentTime + 5);
+        } else if (e.code === "ArrowLeft") {
+            audio.currentTime = Math.max(0, audio.currentTime - 5);
+        }
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+        bindCardPlayEvents();
+    });
+</script>
+</body>
+</html>

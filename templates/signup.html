@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - MusicVerse</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="auth-body">
+
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="brand-logo" style="justify-content: center; margin-bottom: 15px;">
+                <div class="brand-icon"><i class="fas fa-compact-disc fa-spin" style="animation-duration: 8s;"></i></div>
+                <span class="brand-title">MusicVerse</span>
+            </div>
+            <h1 class="auth-title">Create Account</h1>
+            <p class="auth-subtitle">Join thousands listening to high quality music</p>
+        </div>
+
+        {% if error %}
+        <div class="alert-box alert-error">
+            <i class="fas fa-exclamation-circle" style="margin-right: 8px;"></i>{{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('auth.signup') }}">
+            <div class="form-group">
+                <label for="name" class="form-label">Display Name</label>
+                <input type="text" name="name" id="name" class="form-input" placeholder="Alex Melody" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email" class="form-label">Email Address</label>
+                <input type="email" name="email" id="email" class="form-input" placeholder="alex@example.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" name="password" id="password" class="form-input" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn-primary">Sign Up Now</button>
+        </form>
+
+        <p style="text-align: center; margin-top: 24px; color: var(--text-muted); font-size: 0.9rem;">
+            Already have an account? <a href="{{ url_for('auth.login') }}" style="color: var(--accent-cyan); text-decoration: none; font-weight: 700;">Log in here</a>
+        </p>
+    </div>
+
+</body>
+</html>
